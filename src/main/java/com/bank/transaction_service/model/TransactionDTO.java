@@ -1,10 +1,14 @@
 package com.bank.transaction_service.model;
 
+import com.bank.transaction_service.domain.Direction;
+import com.bank.transaction_service.domain.TransactionStatus;
+import com.bank.transaction_service.domain.TransactionType;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalTime;
 import java.util.UUID;
 import lombok.Getter;
@@ -26,10 +30,10 @@ public class TransactionDTO {
     private String idempotencyId;
 
     @Size(max = 255)
-    private String transactionType;
+    private TransactionType transactionType;
 
     @Size(max = 255)
-    private String direction;
+    private Direction direction;
 
     @Digits(integer = 5, fraction = 2)
     @JsonFormat(shape = JsonFormat.Shape.STRING)
@@ -37,10 +41,10 @@ public class TransactionDTO {
     private BigDecimal amount;
 
     @Size(max = 255)
-    private String status;
+    private TransactionStatus status;
 
     @Schema(type = "string", example = "18:30")
-    private LocalTime transactionTime;
+    private Instant transactionTime;
 
     @Size(max = 255)
     private String remark;

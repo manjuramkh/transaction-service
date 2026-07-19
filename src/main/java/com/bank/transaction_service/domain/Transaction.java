@@ -33,12 +33,14 @@ public class Transaction {
     private String idempotencyId;
 
     @Column
+    @Enumerated(EnumType.STRING)
     private TransactionType transactionType;
 
     @Column
+    @Enumerated(EnumType.STRING)
     private Direction direction;
 
-    @Column(precision = 5, scale = 2)
+    @Column(precision = 10, scale = 2)
     private BigDecimal amount;
 
     @Column

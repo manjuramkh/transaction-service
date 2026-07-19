@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 
 @RestController
-@RequestMapping(value = "/api/transactionss", produces = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(value = "/api/transactions", produces = MediaType.APPLICATION_JSON_VALUE)
 public class TransactionsResource {
 
     private final TransactionsService transactionsService;
@@ -30,8 +30,10 @@ public class TransactionsResource {
     }
 
     @GetMapping
-    public ResponseEntity<List<TransactionDTO>> getAllTransactionss() {
-        return ResponseEntity.ok(transactionsService.findAll());
+    @ApiResponse(responseCode = "201")
+    public ResponseEntity<List<TransactionDTO>> getAllTransactions() {
+        List<TransactionDTO> transactionDTO = transactionsService.getAllTransaction();
+        return ResponseEntity.status(HttpStatus.OK).body(transactionDTO);
     }
 
     @GetMapping("/{transactionId}")

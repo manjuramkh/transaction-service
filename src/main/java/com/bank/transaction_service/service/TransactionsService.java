@@ -19,7 +19,7 @@ public class TransactionsService {
         this.transactionsRepository = transactionsRepository;
     }
 
-    public List<TransactionDTO> findAll() {
+    public List<TransactionDTO> getAllTransaction() {
         final List<Transaction> transactions = transactionsRepository.findAll(Sort.by("transactionId"));
         return transactions.stream()
                 .map(transaction -> mapToDTO(transaction, new TransactionDTO()))
@@ -60,7 +60,7 @@ public class TransactionsService {
         transactionDTO.setTransactionType(transaction.getTransactionType());
         transactionDTO.setDirection(transaction.getDirection());
         transactionDTO.setAmount(transaction.getAmount());
-        transactionDTO.setStatus(transaction.getStatus());
+        transactionDTO.setStatus(transaction.getTransactionStatus());
         transactionDTO.setTransactionTime(transaction.getTransactionTime());
         transactionDTO.setRemark(transaction.getRemark());
         transactionDTO.setChannel(transaction.getChannel());
@@ -76,7 +76,7 @@ public class TransactionsService {
         transaction.setTransactionType(transactionDTO.getTransactionType());
         transaction.setDirection(transactionDTO.getDirection());
         transaction.setAmount(transactionDTO.getAmount());
-        transaction.setStatus(transactionDTO.getStatus());
+        transaction.setTransactionStatus(transactionDTO.getStatus());
         transaction.setTransactionTime(transactionDTO.getTransactionTime());
         transaction.setRemark(transactionDTO.getRemark());
         transaction.setChannel(transactionDTO.getChannel());
