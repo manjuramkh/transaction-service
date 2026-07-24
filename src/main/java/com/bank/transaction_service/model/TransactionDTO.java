@@ -29,10 +29,8 @@ public class TransactionDTO {
     @Size(max = 255)
     private String idempotencyId;
 
-    @Size(max = 255)
     private TransactionType transactionType;
 
-    @Size(max = 255)
     private Direction direction;
 
     @Digits(integer = 5, fraction = 2)
@@ -40,10 +38,10 @@ public class TransactionDTO {
     @Schema(type = "string", example = "92.08")
     private BigDecimal amount;
 
-    @Size(max = 255)
     private TransactionStatus status;
 
-    @Schema(type = "string", example = "18:30")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", timezone = "UTC")
+    @Schema(type = "string", example = "2026-07-24T10:44:06.714Z")
     private Instant transactionTime;
 
     @Size(max = 255)

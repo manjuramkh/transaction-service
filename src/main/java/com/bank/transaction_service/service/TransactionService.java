@@ -1,5 +1,8 @@
 package com.bank.transaction_service.service;
 
+import com.bank.transaction_service.Response.AccountResponse;
+import com.bank.transaction_service.Response.TransactionResponse;
+import com.bank.transaction_service.config.AccountClient;
 import com.bank.transaction_service.domain.Transaction;
 import com.bank.transaction_service.model.TransactionDTO;
 import com.bank.transaction_service.repos.TransactionsRepository;
@@ -11,11 +14,14 @@ import org.springframework.stereotype.Service;
 
 
 @Service
-public class TransactionsService {
+public class TransactionService {
 
     private final TransactionsRepository transactionsRepository;
 
-    public TransactionsService(final TransactionsRepository transactionsRepository) {
+    private final AccountClient accountClient;
+
+    public TransactionService(final TransactionsRepository transactionsRepository, AccountClient accountClient) {
+        this.accountClient = accountClient;
         this.transactionsRepository = transactionsRepository;
     }
 
@@ -26,7 +32,7 @@ public class TransactionsService {
                 .toList();
     }
 
-    public TransactionDTO get(final UUID transactionId) {
+    public TransactionDTO get(final UUID transactionId) throws NotFoundException {
         return transactionsRepository.findById(transactionId)
                 .map(transaction -> mapToDTO(transaction, new TransactionDTO()))
                 .orElseThrow(NotFoundException::new);
@@ -38,21 +44,44 @@ public class TransactionsService {
         return transactionsRepository.save(transaction).getTransactionId();
     }
 
-    public void update(final UUID transactionId, final TransactionDTO transactionDTO) {
+    public void update(final UUID transactionId, final TransactionDTO transactionDTO) throws NotFoundException {
         final Transaction transaction = transactionsRepository.findById(transactionId)
                 .orElseThrow(NotFoundException::new);
         mapToEntity(transactionDTO, transaction);
         transactionsRepository.save(transaction);
     }
 
-    public void delete(final UUID transactionId) {
+    public void delete(final UUID transactionId) throws NotFoundException {
         final Transaction transaction = transactionsRepository.findById(transactionId)
                 .orElseThrow(NotFoundException::new);
         transactionsRepository.delete(transaction);
     }
 
-    private TransactionDTO mapToDTO(final Transaction transaction,
-            final TransactionDTO transactionDTO) {
+
+    public TransactionResponse getAccountDetails(final UUID accountId) throws NotFoundException {
+        // Verify transactions exist for this account
+        final Transaction transaction = transactionsRepository.findByAccountId(accountId);
+        if (transaction == null) {
+            throw new NotFoundException("No transactions found for account ID: " + accountId);
+        }
+
+        AccountResponse accountResponse = accountClient.getAccount(transaction.getAccountId());
+
+        return new TransactionResponse(
+                transaction.getTransactionId(),
+                transaction.getAccountId(),
+                transaction.getAmount(),
+                transaction.getTransactionType(),
+                transaction.getTransactionStatus(),
+                transaction.getChannel(),
+                transaction.getRemark(),
+                transaction.getTransactionTime(),
+                accountResponse
+
+        );
+    }
+
+    private TransactionDTO mapToDTO(final Transaction transaction, final TransactionDTO transactionDTO) {
         transactionDTO.setTransactionId(transaction.getTransactionId());
         transactionDTO.setPaymentId(transaction.getPaymentId());
         transactionDTO.setAccountId(transaction.getAccountId());
